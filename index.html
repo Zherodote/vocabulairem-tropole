@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz de vocabulaire : habiter une métropole</title>
+<style>
+  :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #101828; background: #f4f7fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; }
+  header { max-width: 760px; margin: 0 auto 12px; text-align: center; }
+  header h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  header p { margin: 0; color: #475467; font-size: .95rem; }
+  main { max-width: 760px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 2px 10px rgba(16,24,40,.12); margin-bottom: 12px; }
+  #qcount { font-weight: 700; color: #1d4ed8; margin-bottom: 8px; }
+  .question { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px; line-height: 1.4; }
+  .choix { display: flex; flex-direction: column; gap: 8px; }
+  .choix button {
+    font: inherit; text-align: left; padding: 12px 14px; min-height: 48px; border-radius: 12px;
+    border: 2px solid #94a3b8; background: #f8fafc; cursor: pointer; line-height: 1.35;
+  }
+  .choix button:disabled { cursor: default; }
+  .choix button.good { border-color: #14532d; background: #dcfce7; color: #14532d; font-weight: 700; }
+  .choix button.bad { border-color: #7f1d1d; background: #fee2e2; color: #7f1d1d; }
+  .choix button.dim { opacity: .55; }
+  #feedback { margin-top: 12px; display: none; border-radius: 12px; padding: 12px 14px; line-height: 1.45; }
+  #feedback.ok { display: block; background: #dcfce7; color: #14532d; }
+  #feedback.ko { display: block; background: #fee2e2; color: #7f1d1d; }
+  #feedback b { display: block; margin-bottom: 4px; }
+  #feedback .precision { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,.15); }
+  #nextzone { margin-top: 12px; display: none; text-align: right; }
+  #nextzone button {
+    font: inherit; font-weight: 700; border: none; background: #2563eb; color: #fff;
+    border-radius: 999px; padding: 12px 20px; min-height: 48px; cursor: pointer;
+  }
+  #final { display: none; }
+  #final h2 { margin: 0 0 6px; }
+  #final .scoregros { font-size: 2rem; font-weight: 800; color: #1d4ed8; }
+  #final .termlist { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  #final .termlist li { border-radius: 10px; padding: 10px 12px; line-height: 1.4; }
+  .termTag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .03em;
+    text-transform: uppercase; color: #1d4ed8; background: #dbedff; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+  #staticzone .sq { border-bottom: 1px solid #e5eaf0; padding: 12px 0; }
+  #staticzone .sq:last-child { border-bottom: none; }
+  #staticzone .qq { font-weight: 700; margin: 0 0 6px; line-height: 1.4; }
+  #staticzone ul { margin: 0 0 8px; padding-left: 20px; line-height: 1.5; }
+  #staticzone summary { font-weight: 700; color: #1d4ed8; cursor: pointer; padding: 6px 0; }
+  #staticzone .sp { line-height: 1.5; }
+  #progressbar { height: 10px; background: #dbe4ef; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  #fill { height: 100%; width: 0%; background: #2563eb; transition: width .3s; }
+  #jshidden { display: none; }
+  .term-ok { background: #dcfce7; color: #14532d; }
+  .term-mid { background: #fef9c3; color: #713f12; }
+  .term-ko { background: #fee2e2; color: #7f1d1d; }
+  #reldiv { margin-top: 14px; }
+  #reldiv button {
+    font: inherit; font-weight: 700; border: none; background: #2563eb; color: #fff;
+    border-radius: 999px; padding: 12px 20px; cursor: pointer;
+  }
+  #advice { margin-top: 10px; color: #475467; font-size: .92rem; line-height: 1.45; }
+  footer { max-width: 760px; margin: 14px auto 0; color: #475467; font-size: .85rem; }
+  .noscriptnote { display: block; background: #fef9c3; color: #713f12; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; font-size: .92rem; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quiz de vocabulaire : habiter une métropole</h1>
+  <p>7 mots à maîtriser, 14 questions. À chaque réponse, une précision t'explique le pourquoi. Le bilan final te dit quels mots revoir.</p>
+</header>
+<main>
+  <div id="progressbar" class="jshidden"><div id="fill"></div></div>
+  <p id="qcount" class="jshidden">Question 1/14</p>
+
+  <div id="staticzone" class="card">
+    <p class="noscriptnote">Version lecture ci-dessous. Pour t'entraîner avec les retours personnalisés, les corrections vertes et le score final, ouvre ou télécharge la page de ce canvas : elle devient alors un quiz interactif qui se joue au doigt sur tablette.</p>
+    <section class="sq">
+      <span class="termTag">mot en jeu : métropole</span>
+      <p class="qq">1. La définition qui convient le mieux : une métropole, c'est…</p>
+      <ul><li>une ville où se concentrent la population et les fonctions les plus importantes d'un pays (ou de plusieurs pays), connectée aux autres métropoles du monde</li><li>n'importe quelle grande ville</li><li>forcément la capitale d'un pays</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la première.<br />Précision : une métropole n'est pas forcément une capitale : São Paulo n'est pas la capitale du Brésil et New York n'est pas celle des États-Unis. Ce qui fait une métropole, c'est la concentration des fonctions supérieures (bourses, sièges de grandes entreprises, grands musées, universités) et le rayonnement à l'échelle du pays, voire du monde.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : métropole</span>
+      <p class="qq">2. Vrai ou faux : il faut 10 millions d'habitants pour être une métropole.</p>
+      <ul><li>Vrai, une métropole est toujours une géante</li><li>Faux, le critère principal reste les fonctions de commandement, pas la taille</li><li>Vrai, sauf dans les pays développés</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « Faux ».<br />Précision : les métropoles les plus peuplées comptent bien plus de 10 millions d'habitants (Jakarta, Dhaka, Tokyo…), mais la taille ne suffit pas. Une métropole se reconnaît à ses fonctions supérieures et à son rayonnement : il existe des métropoles beaucoup moins peuplées, qui commandent pourtant l'économie ou la politique de leur pays.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : agglomération</span>
+      <p class="qq">3. L'agglomération d'une ville, c'est…</p>
+      <ul><li>la seule commune dirigée par son maire</li><li>l'ensemble bâti sans interruption : la ville-centre et les communes voisines, sans coupure entre elles</li><li>tout le département</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la deuxième.<br />Précision : l'agglomération tient à la continuité du bâti, pas aux limites administratives : tu peux traverser d'une commune à l'autre sans voir le changement au sol. C'est pourquoi on compte la population de Tokyo ou de São Paulo en agglomération : cela donne un chiffre bien plus grand que la seule ville-centre.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : quartier des affaires</span>
+      <p class="qq">4. Gratte-ciel, sièges de grandes entreprises, banques, bureaux : tu te trouves dans…</p>
+      <ul><li>un centre-ville historique</li><li>un bidonville</li><li>un quartier des affaires</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « un quartier des affaires ».<br />Précision : le quartier des affaires concentre les fonctions économiques supérieures. Exemples de repères : La Défense est le quartier des affaires de Paris ; Midtown et le Financial District sont ceux de New York.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : quartier des affaires</span>
+      <p class="qq">5. Pourquoi un quartier des affaires n'est-il pas forcément un lieu d'habitation ?</p>
+      <ul><li>Parce que l'habitation y est interdite</li><li>Parce que les bureaux y dominent la journée et que le quartier se vide le soir</li><li>Parce qu'il n'y a pas de transports pour y venir</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la deuxième.<br />Précision : le quartier des affaires est un lieu de travail de jour : on y va les jours ouvrés, il se vide le soir et le week-end. Les habitants y sont peu nombreux. C'est tout l'inverse d'un quartier résidentiel.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : bidonville</span>
+      <p class="qq">6. Habitat construit par les habitants eux-mêmes, souvent avec des matériaux de récupération, sans eau courante ni électricité régulières : c'est…</p>
+      <ul><li>un quartier des affaires</li><li>un bidonville</li><li>une banlieue pavillonnaire</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « un bidonville ».<br />Précision : le bidonville est aussi appelé habitat informel, parce qu'il n'est ni prévu ni autorisé par les pouvoirs publics. Les métropoles des pays émergents en comptent parfois plusieurs millions d'habitants, comme les favelas à São Paulo.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : bidonville</span>
+      <p class="qq">7. Au Brésil, les bidonvilles portent un nom particulier :…</p>
+      <ul><li>favela</li><li>gueto</li><li>subúrbio</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « favela ».<br />Précision : favela est le mot brésilien pour bidonville. À São Paulo, Paraisópolis est une favela célèbre : elle est collée au quartier aisé de Morumbi, ce qui rend visibles, sur une seule photo, les inégalités à l'intérieur d'une même métropole.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : ghetto</span>
+      <p class="qq">8. Un ghetto se distingue des autres quartiers parce que…</p>
+      <ul><li>c'est toujours le quartier le plus propre de la ville</li><li>une population y est concentrée sous la contrainte, souvent à cause de discriminations</li><li>les immeubles y sont plus hauts qu'ailleurs</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la deuxième.<br />Précision : le mot vient de l'histoire : des quartiers juifs ont été rendus obligatoires en Europe (le ghetto de Venise dès 1516, celui de Varsovie pendant la Seconde Guerre mondiale). Aujourd'hui, le mot désigne des quartiers où un groupe est tenu à l'écart, souvent malgré lui. C'est pourquoi on l'emploie avec prudence et précision en géographie.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : ghetto</span>
+      <p class="qq">9. Vrai ou faux : « ghetto » et « bidonville » désignent la même chose.</p>
+      <ul><li>Vrai, ce sont des synonymes</li><li>Faux, le bidonville se définit par la précarité du bâti, le ghetto par la ségrégation imposée à un groupe</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « Faux ».<br />Précision : les deux notions ne se recouvrent pas : un bidonville est pauvre dans ses matériaux, un ghetto est fermé par la société. Un même quartier peut cumuler les deux situations, mais pas obligatoirement : il existe des quartiers ségrégués bien bâtis, et des bidonvilles aux populations mélangées.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : banlieue</span>
+      <p class="qq">10. Tu habites dans une commune voisine de la ville-centre, le bâti est continu : tu habites…</p>
+      <ul><li>en banlieue, donc dans l'agglomération</li><li>dans la ville-centre</li><li>en périphérie lointaine, hors de l'agglomération</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la première.<br />Précision : la banlieue est l'ensemble des communes proches de la ville-centre, reliées par le bâti continu : elle fait partie de l'agglomération. Une banlieue peut être pavillonnaire, aisée, ouvrière ou populaire : il n'y a pas une seule banlieue type, et encore moins une banlieue « type pauvre ».</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : banlieue</span>
+      <p class="qq">11. Vrai ou faux : une banlieue est toujours pauvre.</p>
+      <ul><li>Faux, il existe des banlieues très aisées</li><li>Vrai, c'est même la définition du mot</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : « Faux ».<br />Précision : à São Paulo, le quartier aisé de Morumbi se trouve dans la banlieue et dans la périphérie de la ville. Les inégalités d'une même métropole se lisent partout : le raccourci « banlieue = pauvre » masque une partie de la réalité et empêche de décrire correctement les paysages.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : périphérie</span>
+      <p class="qq">12. La périphérie d'une métropole, c'est…</p>
+      <ul><li>le centre-ville historique</li><li>tout ce qui entoure le centre de la ville</li><li>uniquement les communes immédiatement voisines</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la deuxième.<br />Précision : la périphérie est l'ensemble des espaces autour du centre. Elle peut inclure des banlieues, mais aussi des communes plus éloignées, des zones agricoles, des zones industrielles. On oppose habituellement le centre et la périphérie.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : périphérie</span>
+      <p class="qq">13. Quelle phrase est exacte ?</p>
+      <ul><li>La banlieue est une partie de la périphérie</li><li>La périphérie est une partie de la banlieue</li><li>Les deux mots sont exactement interchangeables</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la première.<br />Précision : la périphérie est la notion la plus large : elle englobe ce qui entoure le centre, donc les banlieues, et souvent des espaces plus éloignés. La banlieue, elle, désigne précisément les communes contiguës de la ville-centre dans l'agglomération.</p></details>
+    </section>
+    <section class="sq">
+      <span class="termTag">mot en jeu : métropole</span>
+      <p class="qq">14. Question de synthèse : dans une métropole d'un pays émergent comme São Paulo, on peut trouver…</p>
+      <ul><li>un quartier des affaires avec des tours, un centre-ville historique, et aussi des bidonvilles dans la même agglomération</li><li>uniquement des gratte-ciel et des bureaux</li><li>uniquement des bidonvilles</li></ul>
+      <details><summary>Voir la correction</summary><p class="sp">Bonne réponse : la première.<br />Précision : c'est la grande leçon du thème : une métropole concentre des fonctions supérieures et des richesses considérables, tout en abritant de grandes inégalités. On habite donc une métropole de manières très différentes, selon l'endroit de l'agglomération où l'on se trouve.</p></details>
+    </section>
+  </div>
+
+  <div class="card jshidden">
+    <div id="quizzone"></div>
+    <div id="feedback"></div>
+    <div id="nextzone"></div>
+    <div id="final">
+      <h2>Ton bilan</h2>
+      <p class="scoregros" id="finalscore"></p>
+      <ul class="termlist" id="termlist"></ul>
+      <p id="advice"></p>
+      <div id="reldiv"><button id="relbtn">Recommencer le quiz</button></div>
+    </div>
+  </div>
+</main>
+<footer>Outil prévu pour la séance 2 et pour le plan de travail à domicile (thème 2 : habiter une métropole). Les trois couleurs du bilan reprennent les niveaux de maîtrise : vert = maîtrisé, jaune = fragile, rouge = à retravailler avec la fiche de vocabulaire.</footer>
+<script>
+(function(){
+  'use strict';
+
+  var DATA = [
+    {
+      terme: 'métropole',
+      q: 'La définition qui convient le mieux : une métropole, c’est…',
+      choix: [
+        'une ville où se concentrent la population et les fonctions les plus importantes d’un pays (ou de plusieurs pays), connectée aux autres métropoles du monde',
+        'n’importe quelle grande ville',
+        'forcément la capitale d’un pays'
+      ],
+      bonne: 0,
+      precision: 'Une métropole n’est pas forcément une capitale : São Paulo n’est pas la capitale du Brésil et New York n’est pas celle des États-Unis. Ce qui fait une métropole, c’est la concentration des fonctions supérieures (bourses, sièges de grandes entreprises, grands musées, universités) et le rayonnement à l’échelle du pays, voire du monde.'
+    },
+    {
+      terme: 'métropole',
+      q: 'Vrai ou faux : il faut 10 millions d’habitants pour être une métropole.',
+      choix: [
+        'Vrai, une métropole est toujours une géante',
+        'Faux, le critère principal reste les fonctions de commandement, pas la taille',
+        'Vrai, sauf dans les pays développés'
+      ],
+      bonne: 1,
+      precision: 'Les métropoles les plus peuplées comptent bien plus de 10 millions d’habitants (Jakarta, Dhaka, Tokyo…), mais la taille ne suffit pas. Une métropole se reconnaît à ses fonctions supérieures et à son rayonnement : il existe des métropoles beaucoup moins peuplées, qui commandent pourtant l’économie ou la politique de leur pays.'
+    },
+    {
+      terme: 'agglomération',
+      q: 'L’agglomération d’une ville, c’est…',
+      choix: [
+        'la seule commune dirigée par son maire',
+        'l’ensemble bâti sans interruption : la ville-centre et les communes voisines, sans coupure entre elles',
+        'tout le département'
+      ],
+      bonne: 1,
+      precision: 'L’agglomération tient à la continuité du bâti, pas aux limites administratives : tu peux traverser d’une commune à l’autre sans voir le changement au sol. C’est pourquoi on compte la population de Tokyo ou de São Paulo en agglomération : cela donne un chiffre bien plus grand que la seule ville-centre.'
+    },
+    {
+      terme: 'quartier des affaires',
+      q: 'Gratte-ciel, sièges de grandes entreprises, banques, bureaux : tu te trouves dans…',
+      choix: [
+        'un centre-ville historique',
+        'un bidonville',
+        'un quartier des affaires'
+      ],
+      bonne: 2,
+      precision: 'Le quartier des affaires concentre les fonctions économiques supérieures. Exemples de repères : La Défense est le quartier des affaires de Paris ; Midtown et le Financial District sont ceux de New York.'
+    },
+    {
+      terme: 'quartier des affaires',
+      q: 'Pourquoi un quartier des affaires n’est-il pas forcément un lieu d’habitation ?',
+      choix: [
+        'Parce que l’habitation y est interdite',
+        'Parce que les bureaux y dominent la journée et que le quartier se vide le soir',
+        'Parce qu’il n’y a pas de transports pour y venir'
+      ],
+      bonne: 1,
+      precision: 'Le quartier des affaires est un lieu de travail de jour : on y va les jours ouvrés, il se vide le soir et le week-end. Les habitants y sont peu nombreux. C’est tout l’inverse d’un quartier résidentiel.'
+    },
+    {
+      terme: 'bidonville',
+      q: 'Habitat construit par les habitants eux-mêmes, souvent avec des matériaux de récupération, sans eau courante ni électricité régulières : c’est…',
+      choix: [
+        'un quartier des affaires',
+        'un bidonville',
+        'une banlieue pavillonnaire'
+      ],
+      bonne: 1,
+      precision: 'Le bidonville est aussi appelé habitat informel, parce qu’il n’est ni prévu ni autorisé par les pouvoirs publics. Les métropoles des pays émergents en comptent parfois plusieurs millions d’habitant·e·s, comme les favelas à São Paulo.'
+    },
+    {
+      terme: 'bidonville',
+      q: 'Au Brésil, les bidonvilles portent un nom particulier :…',
+      choix: [
+        'favela',
+        'gueto',
+        'subúrbio'
+      ],
+      bonne: 0,
+      precision: 'Favela est le mot brésilien pour bidonville. À São Paulo, Paraisópolis est une favela célèbre : elle est collée au quartier aisé de Morumbi, ce qui rend visibles, sur une seule photo, les inégalités à l’intérieur d’une même métropole.'
+    },
+    {
+      terme: 'ghetto',
+      q: 'Un ghetto se distingue des autres quartiers parce que…',
+      choix: [
+        'c’est toujours le quartier le plus propre de la ville',
+        'une population y est concentrée sous la contrainte, souvent à cause de discriminations',
+        'les immeubles y sont plus hauts qu’ailleurs'
+      ],
+      bonne: 1,
+      precision: 'Le mot vient de l’histoire : des quartiers juifs ont été rendus obligatoires en Europe (le ghetto de Venise dès 1516, celui de Varsovie pendant la Seconde Guerre mondiale). Aujourd’hui, le mot désigne des quartiers où un groupe est tenu à l’écart, souvent malgré lui. C’est pourquoi on l’emploie avec prudence et précision en géographie.'
+    },
+    {
+      terme: 'ghetto',
+      q: 'Vrai ou faux : « ghetto » et « bidonville » désignent la même chose.',
+      choix: [
+        'Vrai, ce sont des synonymes',
+        'Faux, le bidonville se définit par la précarité du bâti, le ghetto par la ségrégation imposée à un groupe'
+      ],
+      bonne: 1,
+      precision: 'Les deux notions ne se recouvrent pas : un bidonville est pauvre dans ses matériaux, un ghetto est fermé par la société. Un même quartier peut cumuler les deux situations, mais pas obligatoirement : il existe des quartiers ségrégués bien bâtis, et des bidonvilles aux populations mélangées.'
+    },
+    {
+      terme: 'banlieue',
+      q: 'Tu habites dans une commune voisine de la ville-centre, le bâti est continu : tu habites…',
+      choix: [
+        'en banlieue, donc dans l’agglomération',
+        'dans la ville-centre',
+        'en périphérie lointaine, hors de l’agglomération'
+      ],
+      bonne: 0,
+      precision: 'La banlieue est l’ensemble des communes proches de la ville-centre, reliées par le bâti continu : elle fait partie de l’agglomération. Une banlieue peut être pavillonnaire, aisée, ouvrière ou populaire : il n’y a pas une seule banlieue type, et encore moins une banlieue « type pauvre ».'
+    },
+    {
+      terme: 'banlieue',
+      q: 'Vrai ou faux : une banlieue est toujours pauvre.',
+      choix: [
+        'Faux, il existe des banlieues très aisées',
+        'Vrai, c’est même la définition du mot'
+      ],
+      bonne: 0,
+      precision: 'À São Paulo, le quartier aisé de Morumbi se trouve dans la banlieue et dans la périphérie de la ville. Les inégalités d’une même métropole se lisent partout : le raccourci « banlieue = pauvre » masque une partie de la réalité et empêche de décrire correctement les paysages.'
+    },
+    {
+      terme: 'périphérie',
+      q: 'La périphérie d’une métropole, c’est…',
+      choix: [
+        'le centre-ville historique',
+        'tout ce qui entoure le centre de la ville',
+        'uniquement les communes immédiatement voisines'
+      ],
+      bonne: 1,
+      precision: 'La périphérie est l’ensemble des espaces autour du centre. Elle peut inclure des banlieues, mais aussi des communes plus éloignées, des zones agricoles, des zones industrielles. On oppose habituellement le centre et la périphérie.'
+    },
+    {
+      terme: 'périphérie',
+      q: 'Quelle phrase est exacte ?',
+      choix: [
+        'La banlieue est une partie de la périphérie',
+        'La périphérie est une partie de la banlieue',
+        'Les deux mots sont exactement interchangeables'
+      ],
+      bonne: 0,
+      precision: 'La périphérie est la notion la plus large : elle englobe ce qui entoure le centre, donc les banlieues, et souvent des espaces plus éloignés. La banlieue, elle, désigne précisément les communes contiguës de la ville-centre dans l’agglomération.'
+    },
+    {
+      terme: 'métropole',
+      q: 'Question de synthèse : dans une métropole d’un pays émergent comme São Paulo, on peut trouver…',
+      choix: [
+        'un quartier des affaires avec des tours, un centre-ville historique, et aussi des bidonvilles dans la même agglomération',
+        'uniquement des gratte-ciel et des bureaux',
+        'uniquement des bidonvilles'
+      ],
+      bonne: 0,
+      precision: 'C’est la grande leçon du thème : une métropole concentre des fonctions supérieures et des richesses considérables, tout en abritant de grandes inégalités. On habite donc une métropole de manières très différentes, selon l’endroit de l’agglomération où l’on se trouve.'
+    }
+  ];
+
+  var staticzone = document.getElementById('staticzone');
+  var progressbar = document.getElementById('progressbar');
+  var qcount = document.getElementById('qcount');
+  var quizCard = document.querySelector('.card.jshidden');
+  var quizzone = document.getElementById('quizzone');
+  var fill = document.getElementById('fill');
+  var feedback = document.getElementById('feedback');
+  var nextzone = document.getElementById('nextzone');
+  var finalBox = document.getElementById('final');
+  var finalscore = document.getElementById('finalscore');
+  var termlist = document.getElementById('termlist');
+  var advice = document.getElementById('advice');
+  var relbtn = document.getElementById('relbtn');
+
+  if (!staticzone || !quizCard || !quizzone){
+    return;
+  }
+
+  staticzone.style.display = 'none';
+  progressbar.classList.remove('jshidden');
+  qcount.classList.remove('jshidden');
+  quizCard.classList.remove('jshidden');
+
+  var index = 0;
+  var bonneReponses = 0;
+  var parTerme = {};
+
+  function esc(s){
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderQuestion(){
+    var d = DATA[index];
+    qcount.textContent = 'Question ' + (index + 1) + '/' + DATA.length;
+    fill.style.width = (index / DATA.length * 100) + '%';
+    feedback.className = '';
+    feedback.style.display = 'none';
+    nextzone.style.display = 'none';
+    quizzone.innerHTML = '';
+    var tag = document.createElement('span');
+    tag.className = 'termTag';
+    tag.textContent = 'mot en jeu : ' + d.terme;
+    quizzone.appendChild(tag);
+    var q = document.createElement('p');
+    q.className = 'question';
+    q.textContent = d.q;
+    quizzone.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'choix';
+    d.choix.forEach(function(txt, i){
+      var b = document.createElement('button');
+      b.textContent = txt;
+      b.addEventListener('click', function(){ choose(i, box); });
+      box.appendChild(b);
+    });
+    quizzone.appendChild(box);
+  }
+
+  function choose(i, box){
+    var d = DATA[index];
+    var btns = box.querySelectorAll('button');
+    btns.forEach(function(b, j){
+      b.disabled = true;
+      if (j === d.bonne){ b.classList.add('good'); }
+      else if (j === i){ b.classList.add('bad'); }
+      else { b.classList.add('dim'); }
+    });
+    var good = (i === d.bonne);
+    if (!parTerme[d.terme]){ parTerme[d.terme] = { ok: 0, tot: 0 }; }
+    parTerme[d.terme].tot++;
+    if (good){ parTerme[d.terme].ok++; bonneReponses++; }
+    feedback.className = good ? 'ok' : 'ko';
+    feedback.style.display = 'block';
+    feedback.innerHTML = (good
+      ? '<b>Bien joué, c’est exact.</b>'
+      : '<b>Pas tout à fait : la bonne réponse est surlignée en vert.</b>')
+      + '<span class="precision"><b>Précision :</b> ' + esc(d.precision) + '</span>';
+    nextzone.style.display = 'block';
+    nextzone.innerHTML = '';
+    var nb = document.createElement('button');
+    nb.textContent = (index + 1 < DATA.length) ? 'Question suivante' : 'Voir mon bilan';
+    nb.addEventListener('click', next);
+    nextzone.appendChild(nb);
+  }
+
+  function next(){
+    index++;
+    if (index < DATA.length){ renderQuestion(); }
+    else { renderFinal(); }
+  }
+
+  function renderFinal(){
+    quizzone.innerHTML = '';
+    qcount.textContent = 'Quiz terminé';
+    fill.style.width = '100%';
+    finalBox.style.display = 'block';
+    finalscore.textContent = bonneReponses + ' bonnes réponses sur ' + DATA.length;
+    termlist.innerHTML = '';
+    Object.keys(parTerme).forEach(function(t){
+      var s = parTerme[t];
+      var part = s.ok / s.tot;
+      var cls = (part === 1) ? 'term-ok' : (part >= 0.5 ? 'term-mid' : 'term-ko');
+      var label = (part === 1) ? 'maîtrisé' : (part >= 0.5 ? 'fragile : relis la définition' : 'à retravailler : reprends la fiche de vocabulaire');
+      var li = document.createElement('li');
+      li.className = cls;
+      li.innerHTML = '<b>' + t + '</b> (' + s.ok + '/' + s.tot + ' questions) : ' + esc(label);
+      termlist.appendChild(li);
+    });
+    var n = bonneReponses / DATA.length;
+    if (n === 1){
+      advice.textContent = 'Score parfait : tu maîtrises tout le vocabulaire du thème. Passe au plan de travail en niveau C, tu as largement le niveau.';
+    } else if (n >= 0.7){
+      advice.textContent = 'Très bon niveau. Relis uniquement les mots signalés en jaune ou en rouge, puis refais le quiz pour confirmer.';
+    } else if (n >= 0.4){
+      advice.textContent = 'Tu as des bases, mais plusieurs mots se mélangent (surtout banlieue, périphérie et agglomération, qui se ressemblent). Reprends la fiche de vocabulaire, puis rejoue le quiz.';
+    } else {
+      advice.textContent = 'Reprends la fiche de vocabulaire pas à pas : écoute d’abord l’audio de la définition, puis rejoue ce quiz en te concentrant sur une question à la fois. Un mot par jour suffit, la mémoire adore la régularité.';
+    }
+    relbtn.focus();
+  }
+
+  function reset(){
+    index = 0;
+    bonneReponses = 0;
+    parTerme = {};
+    finalBox.style.display = 'none';
+    feedback.className = '';
+    feedback.style.display = 'none';
+    nextzone.style.display = 'none';
+    renderQuestion();
+  }
+
+  relbtn.addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>
